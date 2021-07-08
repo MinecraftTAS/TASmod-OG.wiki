@@ -26,3 +26,13 @@ Every Random instance uses it's own seed, if one is not seeded, it gets a *rando
 ## Applying the 2 things above - ASM
 *Disclaimer: I have never used ASM before, so if anything was done wrong, please PR it*.
 Using a small list of classes with all the `new Random` or `Keyboard/Mouse` calls, I just redirect them to a perfect recreation (VirtualKeyboard, VirtualMouse, SimpleRandomMod)
+
+## TASmod Full vs TASmod Light
+The TASmod Full contains all tools to create TASes, such as Tickrate Changer, the recorder and savestates. To have a version with the least changes I split it into Full and Light. The Light project contains the barebones to replay a TAS File. 
+
+## A word about Frames and Ticks
+One of the biggest desyncs were the two different game loops. One runs variable at every frame and one runs every tick. This causes huuuge problems like the world generating differently every time, more on that later.
+#### Camera
+The First big problem is that the camera movement is frame based, which was easily fixable, by just moving the Code 1:1 over to the tick() method. This would essentially just be the same as capping the framerate at 20. For the Full versions I have implemented a seperate Camera, to make TASing easier. *This is just a Tool though*. 
+#### Chunkloading
+Whenever a Chunk is being rendered that doesn't exist yet, it will get generated from the render-loop. This causes some trees to appear at different locations, because a
