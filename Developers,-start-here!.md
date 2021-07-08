@@ -1,0 +1,28 @@
+# TASmod
+I'm sure you already know what TASmod does, but I'll explain it from a more programmers perspective.
+
+TASmod OG is a project that emulates the Keyboard and Mouse from LWJGL. To make playback work consistently, is also 
+patches all aspects of Randomness in Minecraft. (`Math.random()` and `new Random()` have been redirected). All the inputs are being recorded in Minecrafts reliable "runTick()" method and then stored in a .tas file.
+
+## Virtual Keyboard and Virtual Mouse
+The original [Keyboard and Mouse](http://legacy.lwjgl.org/javadoc.html) classes have the following methods:
+- getEventCharacter()
+- getEventKey()
+- getEventKeyState()
+- isKeyDown() / isButtonDown()
+- next()
+
+I'll go through them in detail, but first of all you have to know how the Keyboard works. Whenever something happens it gets stored as a [Key Event](https://github.com/MCPfannkuchenYT/TASmod-1.0-OG/blob/e4dc79ebec178a28a585936df0c833f1d0ce92c0/TASmod%20OG%20Light/src/main/java/net/tasmod/virtual/VirtualKeyboard.java#L22) and then appended to a list of key events.
+
+So whenever I run `next()` it picks the next event of that list. Then you can access the data of that packet by using the first three getEvent.. methods.
+The Recording process works like this: Every time next() is being called, it creates a new empty Key Event that gets filled up, whenever the Minecraft Code needs a variable from it. We catch the event from (aka listen) LWJGL and store it in the Key Event. Once that is done and the next next() gets called, we append it to our tick. Then after every tick we clear the File and store it in a File.
+## Hacked Randomness
+The Minecraft Code uses 2 different randomness sources, that we effectively re-seed with a new seed, that refreshes every tick.
+#### 1) `Math.random()`
+Math is a class from java itself, which uses a single random instance from an inner class. Using [Reflection](https://github.com/MCPfannkuchenYT/TASmod-1.0-OG/blob/e4dc79ebec178a28a585936df0c833f1d0ce92c0/TASmod%20OG%20Light/src/main/java/net/tasmod/Utils.java#L82) and all java versions below 16, we can redirect that to our Random Modification.
+#### 2) `new Random`
+Every Random instance uses it's own seed, if one is not seeded, it gets a *random* one (aka. current time). We can just redirect every single one, that does not get seeded. [Documented here](https://docs.google.com/spreadsheets/d/1yIft6wuO5vw1kPnZ0aMmZanYvXIUqSDzZnE7UQTeXNE/edit#gid=0).
+
+## Applying the 2 things above - ASM
+*Disclaimer: I have never used ASM before, so if anything was done wrong, please PR it*.
+Using a small list of classes with all the `new Random` or `Keyboard/Mouse` calls, I just redirect them to a perfect recreation (VirtualKeyboard, VirtualMouse, SimpleRandomMod)
