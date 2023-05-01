@@ -40,3 +40,5 @@ Whenever a Chunk is being rendered that doesn't exist yet, it will get generated
 There is a single instance of Random available for the whole world drops. The Generation of the world is unaffected by that. *EXCEPT* for a single case, where a method called "setRandomSeed" which takes 3 integers, most likely X, Z and a UUID reseeds the World Instance making it impossible to have a "Random" seed. Since this method is used once, and for generating villages, we instead create a new local instance, for that one method. This might be a typo from Notch himself, who knows.
 #### RNG Madness pt.2
 The current random mod uses the current tick as seed (or a custom one). This causes a deadlock in 3 different places, where a loop loops as long as X - X != 0 (simplified). We can only fix this, by using the amount of calls as seed, which has been replaced in those 3 places. One of them is not accessable using ASM, listed in the patch file. This unfortunately can cause a desync when enchanting an item. OOF.
+
+# if anyone reads this, pancake has either not finished or forgotten to update the wiki.
